@@ -15,6 +15,11 @@ tasks:
       - swag fmt
       - swag init -g main.go -o docs
   
+  mocks:
+    desc: Generate mocks for the db repositories (config in .mockery.yaml).
+    cmds:
+      - mockery
+
   migrate-up:
     desc: Run db migration
     aliases: [ mgup ]
@@ -34,3 +39,8 @@ tasks:
     cmds:
       - goose -dir ./migrations down
       - jet -dsn="$GOOSE_DBSTRING" -schema=ticketing -path=./internal/database/gen
+    
+  test:
+    desc: Run all test
+    cmds:
+      - go test -v ./... -race -cover -json | tparse -all
