@@ -3,14 +3,15 @@ package outbox
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/rvxt21/queueing-system/internal/domain"
 )
 
 type Repository interface {
-	GetOutboxes(ctx context.Context, limit int64) ([]domain.Outbox, error)
-	MarkOutboxComplete(ctx context.Context, id uuid.UUID) error
-	MarkOutboxFailed(ctx context.Context, id uuid.UUID, publishErr error) error
+	PublishOutboxMessages(
+		ctx context.Context,
+		limit int64,
+		publishFn func(msg *domain.Outbox) error,
+	) error
 }
 
 type Broker interface {

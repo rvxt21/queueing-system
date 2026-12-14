@@ -7,7 +7,6 @@ package mocks
 import (
 	"context"
 
-	"github.com/google/uuid"
 	"github.com/rvxt21/queueing-system/internal/domain"
 	mock "github.com/stretchr/testify/mock"
 )
@@ -48,47 +47,37 @@ func (_m *OutboxRepository) EXPECT() *OutboxRepository_Expecter {
 	return &OutboxRepository_Expecter{mock: &_m.Mock}
 }
 
-// GetOutboxes provides a mock function for the type OutboxRepository
-func (_mock *OutboxRepository) GetOutboxes(ctx context.Context, limit int64) ([]domain.Outbox, error) {
-	ret := _mock.Called(ctx, limit)
+// PublishOutboxMessages provides a mock function for the type OutboxRepository
+func (_mock *OutboxRepository) PublishOutboxMessages(ctx context.Context, limit int64, publishFn func(msg *domain.Outbox) error) error {
+	ret := _mock.Called(ctx, limit, publishFn)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetOutboxes")
+		panic("no return value specified for PublishOutboxMessages")
 	}
 
-	var r0 []domain.Outbox
-	var r1 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) ([]domain.Outbox, error)); ok {
-		return returnFunc(ctx, limit)
-	}
-	if returnFunc, ok := ret.Get(0).(func(context.Context, int64) []domain.Outbox); ok {
-		r0 = returnFunc(ctx, limit)
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, int64, func(msg *domain.Outbox) error) error); ok {
+		r0 = returnFunc(ctx, limit, publishFn)
 	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).([]domain.Outbox)
-		}
+		r0 = ret.Error(0)
 	}
-	if returnFunc, ok := ret.Get(1).(func(context.Context, int64) error); ok {
-		r1 = returnFunc(ctx, limit)
-	} else {
-		r1 = ret.Error(1)
-	}
-	return r0, r1
+	return r0
 }
 
-// OutboxRepository_GetOutboxes_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetOutboxes'
-type OutboxRepository_GetOutboxes_Call struct {
+// OutboxRepository_PublishOutboxMessages_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'PublishOutboxMessages'
+type OutboxRepository_PublishOutboxMessages_Call struct {
 	*mock.Call
 }
 
-// GetOutboxes is a helper method to define mock.On call
+// PublishOutboxMessages is a helper method to define mock.On call
 //   - ctx context.Context
 //   - limit int64
-func (_e *OutboxRepository_Expecter) GetOutboxes(ctx any, limit any) *OutboxRepository_GetOutboxes_Call {
-	return &OutboxRepository_GetOutboxes_Call{Call: _e.mock.On("GetOutboxes", ctx, limit)}
+//   - publishFn func(msg *domain.Outbox) error
+func (_e *OutboxRepository_Expecter) PublishOutboxMessages(ctx any, limit any, publishFn any) *OutboxRepository_PublishOutboxMessages_Call {
+	return &OutboxRepository_PublishOutboxMessages_Call{Call: _e.mock.On("PublishOutboxMessages", ctx, limit, publishFn)}
 }
 
-func (_c *OutboxRepository_GetOutboxes_Call) Run(run func(ctx context.Context, limit int64)) *OutboxRepository_GetOutboxes_Call {
+func (_c *OutboxRepository_PublishOutboxMessages_Call) Run(run func(ctx context.Context, limit int64, publishFn func(msg *domain.Outbox) error)) *OutboxRepository_PublishOutboxMessages_Call {
 	_c.Call.Run(func(args mock.Arguments) {
 		var arg0 context.Context
 		if args[0] != nil {
@@ -98,124 +87,9 @@ func (_c *OutboxRepository_GetOutboxes_Call) Run(run func(ctx context.Context, l
 		if args[1] != nil {
 			arg1 = args[1].(int64)
 		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *OutboxRepository_GetOutboxes_Call) Return(outboxs []domain.Outbox, err error) *OutboxRepository_GetOutboxes_Call {
-	_c.Call.Return(outboxs, err)
-	return _c
-}
-
-func (_c *OutboxRepository_GetOutboxes_Call) RunAndReturn(run func(ctx context.Context, limit int64) ([]domain.Outbox, error)) *OutboxRepository_GetOutboxes_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// MarkOutboxComplete provides a mock function for the type OutboxRepository
-func (_mock *OutboxRepository) MarkOutboxComplete(ctx context.Context, id uuid.UUID) error {
-	ret := _mock.Called(ctx, id)
-
-	if len(ret) == 0 {
-		panic("no return value specified for MarkOutboxComplete")
-	}
-
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID) error); ok {
-		r0 = returnFunc(ctx, id)
-	} else {
-		r0 = ret.Error(0)
-	}
-	return r0
-}
-
-// OutboxRepository_MarkOutboxComplete_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'MarkOutboxComplete'
-type OutboxRepository_MarkOutboxComplete_Call struct {
-	*mock.Call
-}
-
-// MarkOutboxComplete is a helper method to define mock.On call
-//   - ctx context.Context
-//   - id uuid.UUID
-func (_e *OutboxRepository_Expecter) MarkOutboxComplete(ctx any, id any) *OutboxRepository_MarkOutboxComplete_Call {
-	return &OutboxRepository_MarkOutboxComplete_Call{Call: _e.mock.On("MarkOutboxComplete", ctx, id)}
-}
-
-func (_c *OutboxRepository_MarkOutboxComplete_Call) Run(run func(ctx context.Context, id uuid.UUID)) *OutboxRepository_MarkOutboxComplete_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 uuid.UUID
-		if args[1] != nil {
-			arg1 = args[1].(uuid.UUID)
-		}
-		run(
-			arg0,
-			arg1,
-		)
-	})
-	return _c
-}
-
-func (_c *OutboxRepository_MarkOutboxComplete_Call) Return(err error) *OutboxRepository_MarkOutboxComplete_Call {
-	_c.Call.Return(err)
-	return _c
-}
-
-func (_c *OutboxRepository_MarkOutboxComplete_Call) RunAndReturn(run func(ctx context.Context, id uuid.UUID) error) *OutboxRepository_MarkOutboxComplete_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
-// MarkOutboxFailed provides a mock function for the type OutboxRepository
-func (_mock *OutboxRepository) MarkOutboxFailed(ctx context.Context, id uuid.UUID, publishErr error) error {
-	ret := _mock.Called(ctx, id, publishErr)
-
-	if len(ret) == 0 {
-		panic("no return value specified for MarkOutboxFailed")
-	}
-
-	var r0 error
-	if returnFunc, ok := ret.Get(0).(func(context.Context, uuid.UUID, error) error); ok {
-		r0 = returnFunc(ctx, id, publishErr)
-	} else {
-		r0 = ret.Error(0)
-	}
-	return r0
-}
-
-// OutboxRepository_MarkOutboxFailed_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'MarkOutboxFailed'
-type OutboxRepository_MarkOutboxFailed_Call struct {
-	*mock.Call
-}
-
-// MarkOutboxFailed is a helper method to define mock.On call
-//   - ctx context.Context
-//   - id uuid.UUID
-//   - publishErr error
-func (_e *OutboxRepository_Expecter) MarkOutboxFailed(ctx any, id any, publishErr any) *OutboxRepository_MarkOutboxFailed_Call {
-	return &OutboxRepository_MarkOutboxFailed_Call{Call: _e.mock.On("MarkOutboxFailed", ctx, id, publishErr)}
-}
-
-func (_c *OutboxRepository_MarkOutboxFailed_Call) Run(run func(ctx context.Context, id uuid.UUID, publishErr error)) *OutboxRepository_MarkOutboxFailed_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		var arg0 context.Context
-		if args[0] != nil {
-			arg0 = args[0].(context.Context)
-		}
-		var arg1 uuid.UUID
-		if args[1] != nil {
-			arg1 = args[1].(uuid.UUID)
-		}
-		var arg2 error
+		var arg2 func(msg *domain.Outbox) error
 		if args[2] != nil {
-			arg2 = args[2].(error)
+			arg2 = args[2].(func(msg *domain.Outbox) error)
 		}
 		run(
 			arg0,
@@ -226,12 +100,12 @@ func (_c *OutboxRepository_MarkOutboxFailed_Call) Run(run func(ctx context.Conte
 	return _c
 }
 
-func (_c *OutboxRepository_MarkOutboxFailed_Call) Return(err error) *OutboxRepository_MarkOutboxFailed_Call {
+func (_c *OutboxRepository_PublishOutboxMessages_Call) Return(err error) *OutboxRepository_PublishOutboxMessages_Call {
 	_c.Call.Return(err)
 	return _c
 }
 
-func (_c *OutboxRepository_MarkOutboxFailed_Call) RunAndReturn(run func(ctx context.Context, id uuid.UUID, publishErr error) error) *OutboxRepository_MarkOutboxFailed_Call {
+func (_c *OutboxRepository_PublishOutboxMessages_Call) RunAndReturn(run func(ctx context.Context, limit int64, publishFn func(msg *domain.Outbox) error) error) *OutboxRepository_PublishOutboxMessages_Call {
 	_c.Call.Return(run)
 	return _c
 }
