@@ -22,7 +22,7 @@ flowchart LR
    - locks today's counter for that service and takes the next number (`PN-001`, `PN-002`, …; numbers restart every day),
    - inserts the ticket,
    - inserts a `ticket.created` event into the `outbox` table.
-3. **Publish.** A background worker reads unpublished outbox rows in creation order and publishes each one to RabbitMQ, waiting for a publisher confirm. On success the row is marked as published; on failure the attempt count and error are saved, and the row is retried on the next poll.
+3. **Publish.** A background worker reads unpublished outbox rows in creation order and publishes each one to RabbitMQ, waiting for a publisher confirm. On success the row is marked as published; on failure the attempt count and error are saved, and the row is retried on the next poll. Several app instances can run at once: each locks its batch with `SELECT … FOR UPDATE SKIP LOCKED` for the whole transaction, so no row is published twice. Across instances, events are no longer guaranteed to go out in creation order.
 4. **Route.** The `tickets` direct exchange routes each message by service code to its department queue.
 5. **Process.** Ticket workers consume each department queue, process the ticket (currently simulated with a 15-second wait) and set its status to `resolved`. Only then is the message acked.
 
@@ -177,7 +177,5 @@ docs/                  generated Swagger spec
 
 ## Known limitations
 
-- **No RabbitMQ reconnect.** If the connection drops, publishing fails until the app restarts. No tickets are lost: events wait in the outbox and go out after the restart.
-- **Single outbox worker.** The worker assumes it is the only instance. Running several would need `SELECT … FOR UPDATE SKIP LOCKED` inside a transaction so they don't publish the same rows.
 - **At-least-once delivery.** A ticket can be delivered more than once, for example after a shutdown mid-ticket. Setting the status to `resolved` is safe to repeat, so duplicates do no harm today. Workers with side effects would need to deduplicate by `MessageId`.
 - **No retry limit.** Messages that fail with a temporary error are requeued right away, with no delay or limit. A dead-letter queue would stop a failing message from being retried forever.

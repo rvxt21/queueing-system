@@ -1,0 +1,17 @@
+all: false
+dir: 'test/mocks'
+filename: '{{.SrcPackageName}}_{{.InterfaceName | snakecase }}.go'
+structname: '{{.SrcPackageName | firstUpper }}{{.InterfaceName}}'
+pkgname: mocks
+template: testify
+force-file-write: true
+packages:
+  github.com/rvxt21/queueing-system/internal/service/outbox:
+    interfaces:
+      Repository: {}
+  github.com/rvxt21/queueing-system/internal/service/services:
+    interfaces:
+      Repository: {}
+  github.com/rvxt21/queueing-system/internal/service/tickets:
+    interfaces:
+      Repository: {}
